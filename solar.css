@@ -1,0 +1,16 @@
+.solar {
+  background-color: #FFD700;
+  color: #000;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.solar h1 {
+  font-size: 2em;
+  margin-bottom: 10px;
+}
+
+.solar p {
+  font-size: 1.2em;
+}/*# sourceMappingURL=solar.css.map */

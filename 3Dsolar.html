@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interstellar Extreme v5.0</title>
+    <style>
+        :root {
+            --bg: #030712;
+            --orbit-color: rgba(96, 165, 250, 0.15);
+            --sun-color: #fbbf24;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg);
+            color: #60a5fa;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* --- UI OVERLAY --- */
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 260px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #1e40af;
+            padding: 20px;
+            z-index: 100;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            border-left: 4px solid #3b82f6;
+        }
+
+        h1 { font-size: 1rem; margin: 0 0 15px 0; letter-spacing: 2px; color: #fff; }
+        .data-line { font-size: 0.75rem; margin-bottom: 5px; color: #93c5fd; }
+        
+        .controls { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+        button {
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid #3b82f6;
+            padding: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            transition: 0.2s;
+        }
+        button:hover { background: #3b82f6; box-shadow: 0 0 10px #3b82f6; }
+
+        /* --- THE 3D SCENE --- */
+        #scene-wrapper {
+            flex-grow: 1;
+            perspective: 1500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #universe {
+            position: relative;
+            width: 1000px;
+            height: 1000px;
+            transform-style: preserve-3d;
+            transform: rotateX(70deg); /* Tilt the whole system */
+            transition: transform 0.1s ease-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .sun {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, #fff, #fbbf24, #f97316);
+            border-radius: 50%;
+            box-shadow: 0 0 80px #f59e0b;
+            transform: rotateX(-70deg); /* Counter-rotate to face camera */
+            z-index: 10;
+        }
+
+        /* --- ORBIT PATHS --- */
+        .orbit {
+            position: absolute;
+            border: 1px solid var(--orbit-border, var(--orbit-color));
+            border-radius: 50%;
+            transform-style: preserve-3d;
+        }
+
+        .planet-anchor {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            animation: rotate linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* --- PLANET BODIES --- */
+        .planet {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            border-radius: 50%;
+            transform: translate(-50%, -50%) rotateX(-70deg); /* Keep upright */
+            box-shadow: inset -6px -6px 12px rgba(0,0,0,0.8);
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        /* Planet Definitions */
+        .mercury { width: 10px; height: 10px; background: #94a3b8; --d: 4s; --r: 120px; }
+        .venus   { width: 18px; height: 18px; background: #eab308; --d: 8s; --r: 180px; }
+        .earth   { width: 20px; height: 20px; background: #3b82f6; --d: 12s; --r: 250px; }
+        .mars    { width: 16px; height: 16px; background: #ef4444; --d: 18s; --r: 320px; }
+        .jupiter { width: 45px; height: 45px; background: #d97706; --d: 30s; --r: 450px; }
+        .saturn  { width: 40px; height: 40px; background: #ca8a04; --d: 45s; --r: 600px; }
+        .uranus  { width: 28px; height: 28px; background: #7dd3fc; --d: 70s; --r: 750px; }
+        .neptune { width: 26px; height: 26px; background: #1d4ed8; --d: 100s; --r: 880px; }
+
+        .ring {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 160%; height: 160%;
+            border: 6px solid rgba(202, 138, 4, 0.4);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) rotateX(80deg);
+        }
+
+        /* --- STARS --- */
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="hud">
+        <h1>COMMAND BRIDGE</h1>
+        <div class="data-line">SYSTEM: <span id="sys-name">SOLARIS</span></div>
+        <div class="data-line">WARP: <span id="warp-val">1.0x</span></div>
+        <div class="data-line">TILT: <span id="tilt-val">70°</span></div>
+
+        <div class="controls">
+            <button onclick="changeSpeed(0.1)">Slow Motion</button>
+            <button onclick="changeSpeed(1)">Standard Time</button>
+            <button onclick="changeSpeed(10)">Hyper Speed</button>
+            <button onclick="toggleInvert()">Singularity</button>
+        </div>
+    </div>
+
+    <div id="scene-wrapper">
+        <div id="universe">
+            <div class="sun"></div>
+            </div>
+    </div>
+
+    <script>
+        const universe = document.getElementById('universe');
+        const planets = [
+            { name: 'mercury', class: 'mercury' },
+            { name: 'venus', class: 'venus' },
+            { name: 'earth', class: 'earth' },
+            { name: 'mars', class: 'mars' },
+            { name: 'jupiter', class: 'jupiter' },
+            { name: 'saturn', class: 'saturn', hasRing: true },
+            { name: 'uranus', class: 'uranus' },
+            { name: 'neptune', class: 'neptune' }
+        ];
+
+        // 1. Build the System
+        planets.forEach(p => {
+            const orbit = document.createElement('div');
+            orbit.className = 'orbit';
+            
+            // Apply radius and duration from CSS variables
+            const planetEl = document.createElement('div');
+            planetEl.className = `planet ${p.class}`;
+            
+            const style = getComputedStyle(planetEl);
+            const radius = style.getPropertyValue('--r');
+            const duration = style.getPropertyValue('--d');
+            
+            orbit.style.width = `calc(${radius} * 2)`;
+            orbit.style.height = `calc(${radius} * 2)`;
+            
+            const anchor = document.createElement('div');
+            anchor.className = 'planet-anchor';
+            anchor.style.animationDuration = duration;
+            
+            if(p.hasRing) {
+                const ring = document.createElement('div');
+                ring.className = 'ring';
+                planetEl.appendChild(ring);
+            }
+
+            anchor.appendChild(planetEl);
+            orbit.appendChild(anchor);
+            universe.appendChild(orbit);
+        });
+
+        // 2. Interactive Tilt (Mouse Move)
+        window.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 40;
+            const y = (e.clientY / window.innerHeight - 0.5) * 40;
+            const currentTilt = 70 + y;
+            
+            universe.style.transform = `rotateX(${currentTilt}deg) rotateZ(${x}deg)`;
+            document.getElementById('tilt-val').innerText = `${Math.round(currentTilt)}°`;
+            
+            // Adjust planet counter-rotation to stay upright
+            document.querySelectorAll('.planet, .sun').forEach(el => {
+                el.style.transform = `translate(-50%, -50%) rotateX(${-currentTilt}deg)`;
+            });
+        });
+
+        // 3. Time Control
+        function changeSpeed(val) {
+            document.querySelectorAll('.planet-anchor').forEach(p => {
+                const base = parseFloat(getComputedStyle(p.querySelector('.planet')).getPropertyValue('--d'));
+                p.style.animationDuration = (base / val) + 's';
+            });
+            document.getElementById('warp-val').innerText = val + 'x';
+        }
+
+        // 4. Secret "Singularity" Mode
+        function toggleInvert() {
+            document.body.style.filter = document.body.style.filter ? '' : 'invert(1) hue-rotate(180deg)';
+            document.getElementById('sys-name').innerText = document.body.style.filter ? "VOID" : "SOLARIS";
+        }
+
+        // 5. Starfield Generation
+        function initStars() {
+            const wrapper = document.getElementById('scene-wrapper');
+            for (let i = 0; i < 300; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 2 + 'px';
+                star.style.width = size;
+                star.style.height = size;
+                star.style.top = Math.random() * 100 + '%';
+                star.style.left = Math.random() * 100 + '%';
+                wrapper.appendChild(star);
+            }
+        }
+
+        initStars();
+    </script>
+</body>
+</html>

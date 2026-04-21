@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omni-Science | Digital Labs</title>
+    <style>
+        /* --- Clean Professional Theme --- */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f172a; /* Deep Navy */
+            color: #f8fafc;
+        }
+
+        header {
+            background: #1e293b;
+            padding: 20px 10%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #3b82f6;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: bold; color: #3b82f6; }
+
+        /* --- Showcase Area --- */
+        .hero {
+            text-align: center;
+            padding: 50px 20px;
+            background: radial-gradient(circle at center, #1e3a8a 0%, #0f172a 100%);
+        }
+
+        #hologram-view {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            display: inline-block;
+            transition: transform 0.5s ease;
+        }
+
+        /* --- Product Grid --- */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #334155;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            border-color: #3b82f6;
+            background: #1e293b;
+            transform: scale(1.02);
+        }
+
+        .card-icon { font-size: 3rem; margin-bottom: 15px; }
+        .card h3 { margin: 10px 0; font-size: 1.2rem; }
+        .price { color: #60a5fa; font-weight: bold; margin-bottom: 15px; }
+
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        .btn:hover { background: #2563eb; }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            header { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">OMNI-SCIENCE</div>
+        <div id="cart-total">Items: 0</div>
+    </header>
+
+    <div class="hero">
+        <div id="hologram-view">🪐</div>
+        <h2 id="view-title">Welcome to the Lab</h2>
+        <p id="view-desc">Select a system to preview its details</p>
+    </div>
+
+    <div class="container" id="market">
+        </div>
+
+    <script>
+        const inventory = [
+            { id: 1, name: "Solar System", price: 500, icon: "🪐", desc: "Complete 8-planet orbital array." },
+            { id: 2, name: "Black Hole", price: 1200, icon: "🕳️", desc: "A singularity for deep space research." },
+            { id: 3, name: "DNA Map", price: 150, icon: "🧬", desc: "Human genome visualization." },
+            { id: 4, name: "Atom Kit", price: 80, icon: "⚛️", desc: "High-resolution chemistry model." },
+            { id: 5, name: "Volcano", price: 300, icon: "🌋", desc: "Interactive tectonic activity model." },
+            { id: 6, name: "Brain Map", price: 450, icon: "🧠", desc: "Neural network mapping system." }
+        ];
+
+        let cart = 0;
+
+        function buildStore() {
+            const market = document.getElementById('market');
+            inventory.forEach(item => {
+                market.innerHTML += `
+                    <div class="card" onclick="preview('${item.name}', '${item.icon}', '${item.desc}')">
+                        <div class="card-icon">${item.icon}</div>
+                        <h3>${item.name}</h3>
+                        <div class="price">$${item.price}</div>
+                        <button class="btn" onclick="buy(event)">Order Now</button>
+                    </div>
+                `;
+            });
+        }
+
+        // Updates the "Hologram" preview at the top
+        function preview(name, icon, desc) {
+            const view = document.getElementById('hologram-view');
+            view.style.transform = "rotate(360deg)"; // Spin it!
+            
+            setTimeout(() => {
+                view.innerText = icon;
+                document.getElementById('view-title').innerText = name;
+                document.getElementById('view-desc').innerText = desc;
+                view.style.transform = "rotate(0deg)";
+            }, 250);
+        }
+
+        function buy(event) {
+            event.stopPropagation(); // Prevents clicking "Buy" from also clicking the Card
+            cart++;
+            document.getElementById('cart-total').innerText = "Items: " + cart;
+            alert("Order placed successfully!");
+        }
+
+        buildStore();
+    </script>
+</body>
+</html>

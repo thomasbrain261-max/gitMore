@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omni-Science Path</title>
+    <style>
+        :root {
+            --physics: #fbbf24;
+            --biology: #4ade80;
+            --chemistry: #3b82f6;
+            --bg: #0f172a;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* --- Vertical Path Layout --- */
+        .path-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            padding: 100px 20px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .node-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* The Duolingo-style Circle */
+        .node {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: #1e293b;
+            border: 6px solid #334155;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 8px 0 #000;
+            position: relative;
+            z-index: 2;
+        }
+
+        .node:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #000;
+        }
+
+        .node.completed { border-color: var(--color); }
+
+        .node-label {
+            margin-top: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+        }
+
+        /* Path connecting lines */
+        .line {
+            position: absolute;
+            top: 100%;
+            width: 8px;
+            height: 40px;
+            background: #334155;
+            z-index: 1;
+        }
+
+        /* --- Options Popup (The "Duolingo" menu) --- */
+        #options-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .menu-card {
+            background: #1e293b;
+            width: 90%;
+            max-width: 350px;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            border: 2px solid var(--theme);
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop { from { scale: 0.5; } to { scale: 1; } }
+
+        .level-option {
+            background: #334155;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .level-option:hover { background: var(--theme); color: black; }
+
+        .close-btn {
+            margin-top: 20px;
+            color: #94a3b8;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="path-container">
+        <div class="node-wrapper" style="--color: var(--physics)">
+            <div class="node" onclick="showOptions('physics')">🪐</div>
+            <div class="node-label">Physics</div>
+            <div class="line"></div>
+        </div>
+
+        <div class="node-wrapper" style="--color: var(--biology); margin-left: 60px;">
+            <div class="node" onclick="showOptions('biology')">🧬</div>
+            <div class="node-label">Biology</div>
+            <div class="line"></div>
+        </div>
+
+        <div class="node-wrapper" style="--color: var(--chemistry); margin-right: 60px;">
+            <div class="node" onclick="showOptions('chemistry')">🧪</div>
+            <div class="node-label">Chemistry</div>
+        </div>
+    </div>
+
+    <div id="options-overlay">
+        <div class="menu-card" id="menu-card" style="--theme: white">
+            <h2 id="menu-title">Category</h2>
+            <div id="levels-container">
+                </div>
+            <div class="close-btn" onclick="closeMenu()">Maybe later</div>
+        </div>
+    </div>
+
+    <script>
+        const data = {
+            physics: {
+                title: "Physics Path",
+                color: "#fbbf24",
+                levels: [
+                    { name: "Gravity Basics", price: "$10" },
+                    { name: "Optics & Light", price: "$25" },
+                    { name: "Nuclear Physics", price: "$99" }
+                ]
+            },
+            biology: {
+                title: "Biology Path",
+                color: "#4ade80",
+                levels: [
+                    { name: "Cell Structure", price: "$15" },
+                    { name: "Genetics", price: "$40" },
+                    { name: "Neuroscience", price: "$120" }
+                ]
+            },
+            chemistry: {
+                title: "Chemistry Path",
+                color: "#3b82f6",
+                levels: [
+                    { name: "Elements", price: "$5" },
+                    { name: "Bonding", price: "$30" },
+                    { name: "Thermodynamics", price: "$85" }
+                ]
+            }
+        };
+
+        function showOptions(cat) {
+            const info = data[cat];
+            const overlay = document.getElementById('options-overlay');
+            const card = document.getElementById('menu-card');
+            const container = document.getElementById('levels-container');
+            
+            document.getElementById('menu-title').innerText = info.title;
+            card.style.setProperty('--theme', info.color);
+            
+            container.innerHTML = '';
+            info.levels.forEach(lvl => {
+                container.innerHTML += `
+                    <div class="level-option" onclick="alert('Proceeding to ${lvl.name}')">
+                        <span>${lvl.name}</span>
+                        <strong>${lvl.price}</strong>
+                    </div>
+                `;
+            });
+
+            overlay.style.display = 'flex';
+        }
+
+        function closeMenu() {
+            document.getElementById('options-overlay').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

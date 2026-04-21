@@ -1,0 +1,208 @@
+/* --- Global Styles --- */
+:root {
+    /* Define relative planet sizes and orbit times (illustrative scale) */
+    
+    /* Sun */
+    --sun-size: 7em;
+
+    /* Planet sizes */
+    --p-mercury: 1em;
+    --p-venus: 1.8em;
+    --p-earth: 2em;
+    --p-mars: 1.4em;
+    --p-jupiter: 4.5em;
+    --p-saturn: 4em;
+    --p-uranus: 3em;
+    --p-neptune: 2.8em;
+    
+    /* Moon (relative to Earth) */
+    --p-moon: 0.6em;
+
+    /* Orbit times (illustrative relative scale) */
+    --t-mercury: 5s;
+    --t-venus: 8s;
+    --t-earth: 12s;
+    --t-moon: 2.5s; /* nested inside Earth */
+    --t-mars: 18s;
+    --t-jupiter: 40s;
+    --t-saturn: 65s;
+    --t-uranus: 100s;
+    --t-neptune: 160s;
+    
+    /* Orbit Path radii (how far the path is from the Sun) */
+    --r-mercury: 6em;
+    --r-venus: 9em;
+    --r-earth: 13em;
+    --r-mars: 17em;
+    --r-jupiter: 25em;
+    --r-saturn: 34em;
+    --r-uranus: 43em;
+    --r-neptune: 50em;
+    
+    /* Speed of rotation for Saturn's rings and moon */
+    --t-saturn-ring: 4s;
+}
+
+body {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: radial-gradient(circle at center, #001f3f, #000 70%); /* subtle starry backdrop effect */
+    color: #fff;
+    overflow: hidden; /* Prevent scrollbars */
+    font-size: 10px; /* Base for 'em' measurements */
+}
+
+/* --- Container --- */
+.solar-system-container {
+    position: relative;
+    /* Define the largest orbit + padding as the container size */
+    width: calc(var(--r-neptune) * 2 + 10em);
+    height: calc(var(--r-neptune) * 2 + 10em);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* --- The Sun --- */
+.sun {
+    position: absolute;
+    width: var(--sun-size);
+    height: var(--sun-size);
+    background: radial-gradient(circle at center, #ffeb3b, #ff9800, #ff5722 80%);
+    border-radius: 50%;
+    box-shadow: 0 0 60px rgba(255, 152, 0, 0.8), 0 0 20px #ffeb3b inset;
+    z-index: 10;
+}
+
+/* --- Common Orbit Styles --- */
+.orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 50%;
+    /* border: 1px solid rgba(255, 255, 255, 0.05); /* Optional: See the orbit paths */
+    transform-origin: center center;
+    transform: translate(-50%, -50%); /* Start centered */
+    animation: rotate-orbit linear infinite;
+}
+
+/* Defining unique diameter for each orbit path */
+.mercury-orbit { width: calc(var(--r-mercury) * 2); height: calc(var(--r-mercury) * 2); animation-duration: var(--t-mercury); z-index: 9;}
+.venus-orbit { width: calc(var(--r-venus) * 2); height: calc(var(--r-venus) * 2); animation-duration: var(--t-venus); z-index: 8;}
+.earth-orbit { width: calc(var(--r-earth) * 2); height: calc(var(--r-earth) * 2); animation-duration: var(--t-earth); z-index: 7;}
+.mars-orbit { width: calc(var(--r-mars) * 2); height: calc(var(--r-mars) * 2); animation-duration: var(--t-mars); z-index: 6;}
+.jupiter-orbit { width: calc(var(--r-jupiter) * 2); height: calc(var(--r-jupiter) * 2); animation-duration: var(--t-jupiter); z-index: 5;}
+.saturn-orbit { width: calc(var(--r-saturn) * 2); height: calc(var(--r-saturn) * 2); animation-duration: var(--t-saturn); z-index: 4;}
+.uranus-orbit { width: calc(var(--r-uranus) * 2); height: calc(var(--r-uranus) * 2); animation-duration: var(--t-uranus); z-index: 3;}
+.neptune-orbit { width: calc(var(--r-neptune) * 2); height: calc(var(--r-neptune) * 2); animation-duration: var(--t-neptune); z-index: 2;}
+
+/* --- Common Planet Styles --- */
+.planet {
+    position: absolute;
+    top: 50%; /* Center the planet vertically on the orbit path */
+    left: 0;   /* Place it on the starting point of the orbit path (the left edge) */
+    border-radius: 50%;
+    transform: translate(-50%, -50%); /* Adjust position to center of the planet itself */
+}
+
+/* Individual Planet Styling (Colors and Sizes) */
+.mercury {
+    width: var(--p-mercury); height: var(--p-mercury);
+    background: radial-gradient(circle at center, #8d8d8d, #333);
+}
+
+.venus {
+    width: var(--p-venus); height: var(--p-venus);
+    background: radial-gradient(circle at center, #e6b17a, #9e5d26);
+}
+
+.earth {
+    width: var(--p-earth); height: var(--p-earth);
+    background: radial-gradient(circle at center, #2b82c9, #0a1122 80%);
+    box-shadow: 0 0 10px rgba(43, 130, 201, 0.5); /* atmospheric halo */
+}
+
+.mars {
+    width: var(--p-mars); height: var(--p-mars);
+    background: radial-gradient(circle at center, #e64a19, #5d190b);
+}
+
+.jupiter {
+    width: var(--p-jupiter); height: var(--p-jupiter);
+    background: radial-gradient(circle at center, #d8a16c, #8d6238 60%, #442d1e);
+    box-shadow: 0 0 5px rgba(216, 161, 108, 0.3);
+}
+
+.saturn {
+    width: var(--p-saturn); height: var(--p-saturn);
+    background: radial-gradient(circle at center, #f4e1a1, #b18c50);
+}
+
+.uranus {
+    width: var(--p-uranus); height: var(--p-uranus);
+    background: radial-gradient(circle at center, #aedff7, #337ab7 80%);
+}
+
+.neptune {
+    width: var(--p-neptune); height: var(--p-neptune);
+    background: radial-gradient(circle at center, #1976d2, #0d3b66);
+}
+
+
+/* --- Earth's Nested Moon --- */
+.moon-orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    /* Moon's orbit radius relative to Earth */
+    width: 4em;
+    height: 4em;
+    margin-top: -2em; /* simple centering */
+    margin-left: -2em;
+    border-radius: 50%;
+    /* border: 1px solid rgba(255, 255, 255, 0.1); /* Optional: See Moon's path */
+    animation: rotate-orbit var(--t-moon) linear infinite;
+    transform-origin: center center;
+}
+
+.moon {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: var(--p-moon);
+    height: var(--p-moon);
+    background: radial-gradient(circle at center, #ddd, #555);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* --- Saturn's Rings --- */
+.saturn-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    /* Rings diameter */
+    width: 160%;
+    height: 160%;
+    border: 5px solid rgba(244, 225, 161, 0.3); /* thin main ring */
+    border-top-color: rgba(244, 225, 161, 0.8); /* accent colors for variety */
+    border-bottom-color: rgba(244, 225, 161, 0.6);
+    border-radius: 50%;
+    
+    transform: translate(-50%, -50%) rotateX(75deg) rotateY(10deg); /* Tilt effect */
+    box-shadow: 0 0 10px rgba(177, 140, 80, 0.3);
+}
+
+
+/* --- Keyframes for All Rotations --- */
+@keyframes rotate-orbit {
+    from {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}

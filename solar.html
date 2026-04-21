@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive 8-Planet Solar System</title>
+    <style>
+        /* --- CSS: Visuals & Animations --- */
+        :root {
+            --sun-size: 60px;
+            --t-multiplier: 1; /* Used by JS to speed up/slow down */
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            background: radial-gradient(circle at center, #0a1122 0%, #000 80%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* UI Controls */
+        .ui-layer {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #444;
+        }
+
+        .ui-layer h2 { margin: 0 0 10px 0; font-size: 18px; color: #ffeb3b; }
+        
+        button {
+            background: #222;
+            color: white;
+            border: 1px solid #555;
+            padding: 5px 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { background: #444; border-color: #888; }
+
+        /* Solar System Container */
+        .system {
+            position: relative;
+            width: 800px;
+            height: 800px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        .sun {
+            position: absolute;
+            width: var(--sun-size);
+            height: var(--sun-size);
+            background: radial-gradient(circle, #fff700, #ff8000);
+            border-radius: 50%;
+            box-shadow: 0 0 50px #ff5500, 0 0 100px rgba(255, 128, 0, 0.3);
+            z-index: 100;
+        }
+
+        /* Generic Orbit Style */
+        .orbit {
+            position: absolute;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: border 0.3s;
+        }
+
+        .orbit:hover { border-color: rgba(255, 255, 255, 0.3); }
+
+        .planet-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            animation: rotate-orbit linear infinite;
+        }
+
+        .planet {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            box-shadow: inset -4px -4px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Individual Planet Data */
+        /* r = orbit radius, p = planet size, t = time */
+        .mercury-orbit { width: 100px; height: 100px; }
+        .mercury { width: 10px; height: 10px; background: #a5a5a5; }
+        
+        .venus-orbit { width: 140px; height: 140px; }
+        .venus { width: 18px; height: 18px; background: #e3bb76; }
+
+        .earth-orbit { width: 200px; height: 200px; }
+        .earth { width: 20px; height: 20px; background: #2271b3; }
+
+        .mars-orbit { width: 260px; height: 260px; }
+        .mars { width: 14px; height: 14px; background: #e27b5f; }
+
+        .jupiter-orbit { width: 400px; height: 400px; }
+        .jupiter { width: 45px; height: 45px; background: #d39c7e; }
+
+        .saturn-orbit { width: 550px; height: 550px; }
+        .saturn { width: 40px; height: 40px; background: #c5ab6e; }
+
+        .uranus-orbit { width: 680px; height: 680px; }
+        .uranus { width: 28px; height: 28px; background: #b5e3e3; }
+
+        .neptune-orbit { width: 780px; height: 780px; }
+        .neptune { width: 26px; height: 26px; background: #4b70dd; }
+
+        /* Nested Moon */
+        .moon-orbit {
+            position: absolute;
+            width: 35px;
+            height: 35px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .moon-anim {
+            width: 100%;
+            height: 100%;
+            animation: rotate-orbit 2s linear infinite;
+        }
+        .moon {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 5px;
+            height: 5px;
+            background: #eee;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes rotate-orbit {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Star Dust */
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ui-layer">
+        <h2>Solar Navigator</h2>
+        <div id="status">Click a planet to scan...</div>
+        <hr>
+        <button onclick="setSpeed(0.2)">0.2x</button>
+        <button onclick="setSpeed(1)">1x</button>
+        <button onclick="setSpeed(5)">5x</button>
+    </div>
+
+    <div class="system" id="solar-system">
+        <div class="sun"></div>
+
+        <div class="orbit mercury-orbit">
+            <div class="planet-container" style="animation-duration: 4s;">
+                <div class="planet mercury" data-name="Mercury"></div>
+            </div>
+        </div>
+
+        <div class="orbit earth-orbit">
+            <div class="planet-container" style="animation-duration: 10s;">
+                <div class="planet earth" data-name="Earth">
+                    <div class="moon-orbit">
+                        <div class="moon-anim">
+                            <div class="moon"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="orbit jupiter-orbit">
+            <div class="planet-container" style="animation-duration: 30s;">
+                <div class="planet jupiter" data-name="Jupiter"></div>
+            </div>
+        </div>
+
+        <div class="orbit saturn-orbit">
+            <div class="planet-container" style="animation-duration: 50s;">
+                <div class="planet saturn" data-name="Saturn"></div>
+            </div>
+        </div>
+        
+        </div>
+
+    <script>
+        // --- JavaScript: Logic & Interaction ---
+
+        // 1. Generate Starfield Background
+        function createStars() {
+            const body = document.querySelector('body');
+            for (let i = 0; i < 200; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 2;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.left = Math.random() * 100 + '%';
+                body.appendChild(star);
+            }
+        }
+
+        // 2. Control speed of animations
+        function setSpeed(multiplier) {
+            const containers = document.querySelectorAll('.planet-container, .moon-anim');
+            containers.forEach(container => {
+                // Get the base duration if not already stored
+                if (!container.dataset.baseDuration) {
+                    container.dataset.baseDuration = parseFloat(container.style.animationDuration);
+                }
+                const newDuration = container.dataset.baseDuration / multiplier;
+                container.style.animationDuration = newDuration + 's';
+            });
+            document.getElementById('status').innerText = "System speed: " + multiplier + "x";
+        }
+
+        // 3. Planet Clicks
+        document.querySelectorAll('.planet').forEach(planet => {
+            planet.addEventListener('click', (e) => {
+                e.stopPropagation(); // Don't click the orbit or background
+                const name = planet.getAttribute('data-name');
+                const status = document.getElementById('status');
+                status.innerText = "Scanning " + name + "... Done.";
+                status.style.color = window.getComputedStyle(planet).backgroundColor;
+            });
+        });
+
+        // Initialize stars on load
+        createStars();
+    </script>
+</body>
+</html>

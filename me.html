@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omni-Science: The Ascension</title>
+    <style>
+        :root {
+            --sky: #38bdf8;
+            --space: #020617;
+            --node-bg: #1e293b;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, var(--sky) 0%, #0c4a6e 40%, var(--space) 80%);
+            scroll-behavior: smooth;
+        }
+
+        /* --- Background Elements --- */
+        .stars {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/stardust.png');
+            opacity: 0;
+            transition: opacity 1s;
+            pointer-events: none;
+        }
+
+        /* --- Goku & Vegeta Sprites --- */
+        .flyer {
+            position: fixed;
+            width: 80px;
+            height: 80px;
+            z-index: 100;
+            transition: transform 0.1s ease-out, top 0.5s ease-out;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));
+        }
+
+        #goku { top: 40%; left: 15%; }
+        #vegeta { top: 45%; right: 15%; }
+
+        /* Aura Effect */
+        .aura {
+            position: absolute;
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            animation: pulse 0.5s infinite alternate;
+            opacity: 0.6;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); opacity: 0.4; }
+            to { transform: scale(1.3); opacity: 0.1; }
+        }
+
+        /* --- Learning Path --- */
+        .path {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 100px 0 500px 0;
+            gap: 150px;
+        }
+
+        .node-box {
+            position: relative;
+            text-align: center;
+        }
+
+        .node {
+            width: 100px;
+            height: 100px;
+            background: var(--node-bg);
+            border: 6px solid #fff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            box-shadow: 0 10px 0 rgba(0,0,0,0.3);
+            transition: 0.2s;
+            z-index: 10;
+        }
+
+        .node:active { transform: translateY(5px); box-shadow: 0 5px 0 rgba(0,0,0,0.3); }
+
+        .label {
+            margin-top: 15px;
+            background: rgba(0,0,0,0.6);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        /* Connecting Line */
+        .connector {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            width: 10px;
+            height: 150px;
+            background: rgba(255,255,255,0.2);
+            transform: translateX(-50%);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars" id="star-overlay"></div>
+
+    <div id="goku" class="flyer">
+        <div class="aura" style="background: cyan;"></div>
+        <div style="font-size: 50px;">☄️</div> </div>
+    <div id="vegeta" class="flyer">
+        <div class="aura" style="background: gold;"></div>
+        <div style="font-size: 50px;">🔥</div> </div>
+
+    <div class="path">
+        <div class="node-box">
+            <div class="node" onclick="alert('Biology Level 1')">🦠</div>
+            <div class="label">Biology: Earth</div>
+            <div class="connector"></div>
+        </div>
+
+        <div class="node-box" style="margin-left: 100px;">
+            <div class="node" onclick="alert('Chemistry Level 1')">🧪</div>
+            <div class="label">Atmospheric Chem</div>
+            <div class="connector"></div>
+        </div>
+
+        <div class="node-box" style="margin-right: 120px;">
+            <div class="node" onclick="alert('Physics Level 1')">⚛️</div>
+            <div class="label">Stratosphere Physics</div>
+            <div class="connector"></div>
+        </div>
+
+        <div class="node-box">
+            <div class="node" onclick="alert('Space Level 1')">🌌</div>
+            <div class="label">Outer Space</div>
+        </div>
+    </div>
+
+    <script>
+        const goku = document.getElementById('goku');
+        const vegeta = document.getElementById('vegeta');
+        const stars = document.getElementById('star-overlay');
+
+        window.addEventListener('scroll', () => {
+            const scrollPercent = window.scrollY / (document.body.offsetHeight - window.innerHeight);
+            
+            // 1. Move the flyers slightly as you scroll
+            const yMove = Math.sin(Date.now() / 200) * 10; // Bobbing effect
+            goku.style.transform = `translateY(${yMove}px) translateX(${scrollPercent * 50}px)`;
+            vegeta.style.transform = `translateY(${-yMove}px) translateX(${-scrollPercent * 50}px)`;
+
+            // 2. Fade in stars as we reach "Space"
+            if (scrollPercent > 0.5) {
+                stars.style.opacity = (scrollPercent - 0.5) * 2;
+            } else {
+                stars.style.opacity = 0;
+            }
+        });
+    </script>
+</body>
+</html>

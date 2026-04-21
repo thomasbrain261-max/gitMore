@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omni-Science | Multi-Disciplinary Lab</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f1f5f9;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* --- Header & Navigation --- */
+        header {
+            background: #1e293b;
+            padding: 20px 5%;
+            border-bottom: 2px solid var(--primary);
+            text-align: center;
+        }
+
+        .main-cats {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .cat-btn {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--primary);
+            padding: 10px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+        }
+
+        .cat-btn:hover, .cat-btn.active {
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        /* --- Storefront Layout --- */
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            border-left: 4px solid var(--primary);
+            padding-left: 15px;
+            margin-bottom: 30px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        /* --- Product Cards --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #334155;
+            transition: 0.3s;
+        }
+
+        .card:hover { transform: translateY(-5px); border-color: var(--primary); }
+
+        .card-header {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            background: rgba(255,255,255,0.03);
+        }
+
+        .card-body { padding: 20px; }
+        
+        .level-badge {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: #334155;
+            color: #94a3b8;
+        }
+
+        .level-beginner { color: #4ade80; border: 1px solid #4ade80; }
+        .level-advanced { color: #f87171; border: 1px solid #f87171; }
+
+        .price { font-size: 1.25rem; font-weight: bold; margin: 15px 0; color: var(--primary); }
+
+        .buy-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="font-size: 1.8rem; font-weight: 800; letter-spacing: 2px;">OMNI-SCIENCE STORE</div>
+    <div class="main-cats">
+        <button class="cat-btn active" onclick="loadCategory('physics')">PHYSICS</button>
+        <button class="cat-btn" onclick="loadCategory('biology')">BIOLOGY</button>
+        <button class="cat-btn" onclick="loadCategory('chemistry')">CHEMISTRY</button>
+        <button class="cat-btn" onclick="loadCategory('geography')">GEOGRAPHY</button>
+    </div>
+</header>
+
+<div class="container">
+    <div class="section-title">
+        <h2 id="display-title">Physics: Beginner to Advanced</h2>
+    </div>
+
+    <div class="grid" id="product-grid">
+        </div>
+</div>
+
+<script>
+    const database = {
+        physics: [
+            { name: "Gravity Basics", level: "Beginner", price: 49, icon: "🍎" },
+            { name: "Electromagnetism", level: "Intermediate", price: 199, icon: "⚡" },
+            { name: "Quantum Entanglement", level: "Advanced", price: 899, icon: "⚛️" }
+        ],
+        biology: [
+            { name: "Cell Structure", level: "Beginner", price: 35, icon: "🦠" },
+            { name: "Genetic Sequencing", level: "Intermediate", price: 450, icon: "🧬" },
+            { name: "Neural Synthesis", level: "Advanced", price: 1200, icon: "🧠" }
+        ],
+        chemistry: [
+            { name: "Periodic Table Kit", level: "Beginner", price: 25, icon: "🧪" },
+            { name: "Organic Synthesis", level: "Intermediate", price: 300, icon: "⚗️" },
+            { name: "Nano-Material Design", level: "Advanced", price: 2500, icon: "💎" }
+        ],
+        geography: [
+            { name: "Cloud Formations", level: "Beginner", price: 15, icon: "☁️" },
+            { name: "Tectonic Simulation", level: "Intermediate", price: 550, icon: "🌍" },
+            { name: "Atmospheric Entry Lab", level: "Advanced", price: 4500, icon: "🚀" }
+        ]
+    };
+
+    function loadCategory(cat) {
+        // 1. Update Buttons
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.innerText.toLowerCase() === cat) btn.classList.add('active');
+        });
+
+        // 2. Update Title
+        document.getElementById('display-title').innerText = 
+            cat.charAt(0).toUpperCase() + cat.slice(1) + ": Entry to Expert";
+
+        // 3. Populate Grid
+        const grid = document.getElementById('product-grid');
+        grid.innerHTML = '';
+
+        database[cat].forEach(item => {
+            const levelClass = item.level.toLowerCase() === 'beginner' ? 'level-beginner' : 
+                               item.level.toLowerCase() === 'advanced' ? 'level-advanced' : '';
+
+            grid.innerHTML += `
+                <div class="card">
+                    <div class="card-header">${item.icon}</div>
+                    <div class="card-body">
+                        <span class="level-badge ${levelClass}">${item.level}</span>
+                        <h3>${item.name}</h3>
+                        <p style="font-size: 0.8rem; color: #94a3b8;">High-quality digital simulation for ${cat} students.</p>
+                        <div class="price">$${item.price}</div>
+                        <button class="buy-btn" onclick="alert('Added to Lab!')">Acquire Data</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    // Load initial
+    loadCategory('physics');
+</script>
+
+</body>
+</html>
